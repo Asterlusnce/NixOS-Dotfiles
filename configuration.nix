@@ -85,7 +85,7 @@ config = {
   ];
   
   # Use Stable or Use latest kernel.
-  boot.kernelPackages = unstable.linuxPackages_7_2;
+  boot.kernelPackages = unstable.linuxPackages_7_3;
   #boot.kernelPackages = pkgs.linuxPackages_latest; if you want the lastest.
 
   networking.hostName = "nixos"; # Define your hostname.
