@@ -1,4 +1,6 @@
 ##PLEASE CHECK THE CODE FIRST, after that you can take it.
+*DO NOT COPY THE HARDWARE-CONFIGURATION!*
+
 ## Discontinued...  (check issues)
 
 Every major update, has an update wallpaper LMAO :v 
