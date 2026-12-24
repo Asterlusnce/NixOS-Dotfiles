@@ -44,7 +44,7 @@
         CPU_HWP_DYN_BOOST_ON_BAT = 1;
 	CPU_HWP_DYN_BOOST_ON_SAV = 0;
 
-        CPU_SCALING_GOVERNOR_ON_AC = "balance_power";
+        CPU_SCALING_GOVERNOR_ON_AC = "performance";
         CPU_SCALING_GOVERNOR_ON_BAT = "powersave";
 	CPU_SCALING_GOBERNOR_ON_SAV = "powersave";
 
@@ -182,6 +182,7 @@
      gnome-extension-manager
      ghostty
      libreoffice
+     appimage-run
     ];
   };
 
@@ -213,12 +214,7 @@
     export SDL_VIDEODRIVER=x11
     exec "$@"
   '')
-   ];
-
-#programs.lazyvim = {
-#  enable = true;
-#  configFiles = ./my-lazyvim-config;
-#};   
+   ];  
    
 # GNOME-keyring 
   #services.gnome.gnome-keyring.enable = true;
