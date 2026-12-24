@@ -8,37 +8,35 @@
     [ (modulesPath + "/installer/scan/not-detected.nix")
     ];
 
-  boot.initrd.availableKernelModules = [ "xhci_pci" "ahci" "nvme" "usb_storage" "usbhid" "sd_mod" ];
+  boot.initrd.availableKernelModules = [ "xhci_pci" "ahci" "nvme" "usbhid" "usb_storage" "sd_mod" ];
   boot.initrd.kernelModules = [ ];
   boot.kernelModules = [ "kvm-intel" ];
   boot.extraModulePackages = [ ];
 
   fileSystems."/" =
-    { device = "/dev/disk/by-uuid/b0e0add8-7fe7-4d80-a3ef-e23cc3e892e7";
+    { device = "/dev/disk/by-uuid/7bf7b81e-4d97-47f1-a91e-d1e1768844b9";
       fsType = "btrfs";
     };
 
   fileSystems."/home" =
-    { device = "/dev/disk/by-uuid/b0e0add8-7fe7-4d80-a3ef-e23cc3e892e7";
+    { device = "/dev/disk/by-uuid/7bf7b81e-4d97-47f1-a91e-d1e1768844b9";
       fsType = "btrfs";
       options = [ "subvol=home" ];
     };
 
   fileSystems."/nix" =
-    { device = "/dev/disk/by-uuid/b0e0add8-7fe7-4d80-a3ef-e23cc3e892e7";
+    { device = "/dev/disk/by-uuid/7bf7b81e-4d97-47f1-a91e-d1e1768844b9";
       fsType = "btrfs";
       options = [ "subvol=nix" ];
     };
 
   fileSystems."/boot" =
-    { device = "/dev/disk/by-uuid/DF29-60FF";
+    { device = "/dev/disk/by-uuid/C7FB-309F";
       fsType = "vfat";
       options = [ "fmask=0077" "dmask=0077" ];
     };
 
-  swapDevices =
-    [ { device = "/dev/disk/by-uuid/b717ea84-f7c8-46d0-918e-c366fbddabd0"; }
-    ];
+  swapDevices = [ ];
 
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
   hardware.cpu.intel.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;

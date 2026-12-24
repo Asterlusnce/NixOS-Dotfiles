@@ -1,6 +1,6 @@
 # Edit this configuration file to define what should be installed on
-# your system.  Help is available in the configuration.nix(5) man page
-# and in the NixOS manual (accessible by running ‘nixos-help’).
+# your system. Help is available in the configuration.nix(5) man page, on
+# https://search.nixos.org/options and in the NixOS manual (`nixos-help`).
 
 { config, pkgs, inputs, lib, vars, ... }:
   # this is for sddm themes 
@@ -22,14 +22,13 @@
   cfg = config.custom;
   in
   {
-
-  imports = [
-# include the results of the hardware scan.
-  ./hardware-configuration.nix
-  ]; 
-
-config = {
-  #TLP Config
+  imports =
+    [ # Include the results of the hardware scan.
+      ./hardware-configuration.nix
+    ];
+    
+    config = {
+    #TLP Config
     powerManagement.powertop.enable = false; # enable powertop auto tuning on startup.
     services.system76-scheduler.settings.cfsProfiles.enable = true; # Better scheduling for CPU cycles - thanks System76!!!
     services.thermald.enable = true; # Enable thermald, the temperature management daemon. (only necessary if on Intel CPUs)
@@ -38,22 +37,34 @@ config = {
       enable = true; # Enable TLP (better than gnomes internal power manager)
       settings = {
         CPU_BOOST_ON_AC = 1;
-        CPU_BOOST_ON_BAT = 0;
+        CPU_BOOST_ON_BAT = 1;
+	CPU_BOOST_ON_SAV = 0;
+
         CPU_HWP_DYN_BOOST_ON_AC = 1;
-        CPU_HWP_DYN_BOOST_ON_BAT = 0;
+        CPU_HWP_DYN_BOOST_ON_BAT = 1;
+	CPU_HWP_DYN_BOOST_ON_SAV = 0;
+
         CPU_SCALING_GOVERNOR_ON_AC = "balance_power";
-        CPU_SCALING_GOVERNOR_ON_BAT = "power-saver";
+        CPU_SCALING_GOVERNOR_ON_BAT = "powersave";
+	CPU_SCALING_GOBERNOR_ON_SAV = "powersave";
+
         CPU_ENERGY_PERF_POLICY_ON_AC = "balance_performance";
-        CPU_ENERGY_PERF_POLICY_ON_BAT = "power";
+        CPU_ENERGY_PERF_POLICY_ON_BAT = "balance_power";
+	CPU_ENERGY_PERF_POLICY_ON_SAV = "power";
+
         PLATFORM_PROFILE_ON_AC = "performance";
-        PLATFORM_PROFILE_ON_BAT = "powersave";
-        CPU_MAX_PERF_ON_BAT = 30;
+        PLATFORM_PROFILE_ON_BAT = "balanced";
+	PLATFORM_PROFILE_ON_SAV = "low-power";
+
+	CPU_MAX_PERF_ON_SAV = 30;
+        CPU_MAX_PERF_ON_BAT = 100;
         CPU_MAX_PERF_ON_AC = 100;
+
         START_CHARGE_THRESH_BAT0 = 75;
         STOP_CHARGE_THRESH_BAT0 = 81; 
         };
     };
- 
+
   # sddm-astronaut-theme
   services.displayManager.sddm = {
     enable = true;
@@ -64,47 +75,45 @@ config = {
     ];
   };
 
-  # Bootloader.
-  boot.loader.systemd-boot.enable = true;
-  boot.loader.efi.canTouchEfiVariables = true;
- 
-  # Plymouth.
-  boot.plymouth = {
-  enable = true;
-  theme = "ayaka";
-  themePackages= [ (pkgs.callPackage ./plymouth/default.nix { }) ];
+  # Use the systemd-boot EFI boot loader.
+  #boot.loader.systemd-boot.enable = true;
+  #boot.loader.efi.canTouchEfiVariables = true;
+  boot.loader = {
+  efi = {
+    canTouchEfiVariables = true;
+    efiSysMountPoint = "/boot";
   };
 
-  boot.consoleLogLevel = 3;
-  boot.initrd.verbose = true;
+  systemd-boot.enable = false;
 
-  boot.kernelParams = [
-  "quiet"
-  "rd.udev.log_level=3"
-  "rd.systemd.show_status=auto"
-  ];
-  
-  # Use Stable or Use latest kernel.
-  boot.kernelPackages = unstable.linuxPackages_7_3;
-  #boot.kernelPackages = pkgs.linuxPackages_latest; if you want the lastest.
+  grub = {
+    enable = true;
+    device = "nodev";
+    efiSupport = true;
+    useOSProber = true;
+  };
+};
 
-  networking.hostName = "nixos"; # Define your hostname.
+  # Use latest kernel.
+  boot.kernelPackages = pkgs.linuxPackages_latest;
+
+  networking.hostName = "origami"; # Define your hostname.
   # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
 
   # Configure network proxy if necessary
   # networking.proxy.default = "http://user:password@proxy:port/";
   # networking.proxy.noProxy = "127.0.0.1,localhost,internal.domain";
-  
-  # Steam 
-  programs.steam = {
-  enable = true;
-  };
-
-  # Hyprland
-  programs.hyprland.enable = true;
 
   # Enable networking
   networking.networkmanager.enable = true;
+  networking.networkmanager.dns = "none";
+  #networking.dhcpcd.enable = false;
+  networking.nameservers = [
+  "1.1.1.1"
+  "1.0.0.1"
+  "8.8.8.8"
+  "8.8.4.4"
+  ];
 
   # Set your time zone.
   time.timeZone = "Asia/Makassar";
@@ -112,22 +121,16 @@ config = {
   # Select internationalisation properties.
   i18n.defaultLocale = "en_US.UTF-8";
 
-  # Enable the X11 windowing system.
-  # You can disable this if you're only using the Wayland session.
-  services.xserver.enable = true;
-
-  # Enable the KDE Plasma Desktop Environment.
-  # services.displayManager.sddm.enable = true;
+  # Enable the GNOME Desktop Environment.
+  #services.displayManager.gdm.enable = true;
   services.desktopManager.gnome.enable = true;
-  
+
   # Configure keymap in X11
   services.xserver.xkb = {
     layout = "us";
     variant = "";
   };
 
-  # polkit
-  security.polkit.enable = true;
   # Enable CUPS to print documents.
   services.printing.enable = true;
 
@@ -140,132 +143,66 @@ config = {
     alsa.support32Bit = true;
     pulse.enable = true;
     # If you want to use JACK applications, uncomment this
-    #jack.enable = true;
-    extraConfig.pipewire."99-allowed-rates" = {
-        "context.properties" = {
-             "default.clock.allowed-rates" = [ 44100 48000 88200 96000 176400 192000 352800 384000 ];
-          };
-      };
-    # use the example session manager (no others are packaged yet so this is enabled by default,
-    # no need to redefine it in your config for now)
-    #media-session.enable = true;
+    # jack.enable = true;
   };
-
-  # Enable touchpad support (enabled default in most desktopManager).
-  # services.xserver.libinput.enable = true;
-
-  # Define a user account. Don't forget to set a password with ‘passwd’.
-  users.users."asterlusnce" = {
-    isNormalUser = true;
-    description = "asterlusnce";
-    extraGroups = [ "networkmanager" "wheel" "docker" ];
-    packages = with pkgs; [
-      fastfetch
-      btop
-      neovim
-      wget
-      git
-      gcc
-      gdb
-      pciutils
-      usbutils
-      nvme-cli
-      vesktop
-      mpv 
-      codeblocks
-      nautilus
-      python3
-      cpio
-      cmake
-      docker
-      appimage-run
-      freerdp
-      kdenlive
-      blender
-      yazi
-      inkscape
-      ghostty
-      xwayland
-      xwayland-satellite
-      rofi
-      grim
-      brightnessctl
-      slurp
-      wl-clipboard
-      playerctl
-      qemu
-      gnome-extension-manager
-      spotify
-      wlr-randr
-      wdisplays
-    ];
-  };
-
-  nixpkgs.config.permittedInsecurePackages = [
-  "electron-40.10.5"
-  ];
-
-  # Minecraft Java  
-   programs.java = {
-    enable = true;
-    package = pkgs.jdk; # Or specify a version like pkgs.jdk21, pkgs.openjdkunstable, etc.
-  };
-
+  
+  # Flatpak
+  services.flatpak.enable = true;
+  
   # fish shell
   programs.fish.enable = true;
 
   # TLP-PD
   services.tlp.pd.enable = true;
 
+  # Enable touchpad support (enabled default in most desktopManager).
+  # services.libinput.enable = true;
+
+  # Define a user account. Don't forget to set a password with ‘passwd’.
+  users.users."asterlusnce" = {
+    isNormalUser = true;
+    description = "asterlusnce";
+    extraGroups = [ "networkmanager" "wheel" ];
+    packages = with pkgs; [
+    #  thunderbird
+     neovim
+     btop
+     librewolf
+     cmake
+     spotify
+     discord
+     xwayland
+     xwayland-satellite
+     fastfetch
+     git
+     gcc
+     gdb
+     mpv
+     python3
+     gnome-extension-manager
+     ghostty
+     libreoffice
+    ];
+  };
+
   # Allow unfree packages
   nixpkgs.config.allowUnfree = true;
 
-  # Bluetooth
-  hardware.bluetooth.enable = true;
-  #services.blueman.enable = true;
-
-  # Flatpak
-  services.flatpak.enable = true;
-
-  # OpenSSH
-  services.openssh = {
-  enable = true;
-  };
-
-  # Ollama
-  services.ollama = {
-  enable = true;
-  };
-
-  # Virtual Box 
-  virtualisation.virtualbox.host.enable = true;
-  users.extraGroups.vboxusers.members = [ "user-with-access-to-virtualbox" ];
-
-  # List packages installed in system profile. To search, run:
-  # $ nix search wget
-  environment.systemPackages = with pkgs; [
-  #  vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
-  #  wget
-   sddm-astronaut
-   pkgs.strawberry
-   pkgs.obsidian
-   pkgs.bluetuith
-   pkgs.vscode
-   pkgs.anki-bin
-   pkgs.lm_sensors
-   pkgs.gum
-   pkgs.obs-studio
-   inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default # Noctalia
-   pkgs.pulseaudio
-   pkgs.libnotify
-   pkgs.libreoffice
-   pkgs.winboat
-   pkgs.todoist-electron
-   inputs.nirimod.packages.${pkgs.stdenv.hostPlatform.system}.default # NiriMod
-   pkgs.distrobox
-   pkgs.cisco-packet-tracer_9
-   inputs.helium.packages.${pkgs.system}.default # Helium
-
+  # List packages installed in system profile.
+  # You can use https://search.nixos.org/ to find more packages (and options).
+   environment.systemPackages = with pkgs; [
+     vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
+     wget
+     sddm-astronaut
+     pkgs.obsidian
+     pkgs.bluetuith
+     pkgs.vscode
+     pkgs.anki-bin
+     pkgs.lm_sensors
+     pkgs.gum
+     pkgs.obs-studio
+     pkgs.starship
+     
     # Run Force Nvidia to Minecraft
     (pkgs.writeShellScriptBin "nvidia-offload-max" ''
     export __NV_PRIME_RENDER_OFFLOAD=1
@@ -276,44 +213,25 @@ config = {
     export SDL_VIDEODRIVER=x11
     exec "$@"
   '')
-  ];
+   ];
 
+#programs.lazyvim = {
+#  enable = true;
+#  configFiles = ./my-lazyvim-config;
+#};   
+   
 # GNOME-keyring 
-  services.gnome.gnome-keyring.enable = true;
-  security.pam.services.sddm.enableGnomeKeyring = true;
-
-  # Please this is just automatically finds my second SSD, so don't copy all.
-  #fileSystems."/home/asterlusnce/Haibara Ai" = {
-  #device = "/dev/disk/by-uuid/39b58863-aede-4a5b-a992-6fba72e2f080";
-  #fsType = "btrfs";
-  #};
-
-  # LabWC
-  programs.labwc.enable = true;
-
-  environment.sessionVariables= {
-    NIXOS_OZONE_WL = "1";
-
-# Flags for Helium Browser's base 
-    HELIUM_FLAGS = "--password-store=gnome-libsecret --enable-features=UseOzonePlatform --ozone-platform=wayland";
-  };
-
-  # zram swap configuration
+  #services.gnome.gnome-keyring.enable = true;
+  #security.pam.services.sddm.enableGnomeKeyring = true;
+  
+# zram swap configuration
   zramSwap = {
   enable = true;
   algorithm = "zstd";
   memoryPercent = 100;
   };
-
-  # Docker
-  virtualisation.docker.enable = true;
-
-  # Podman
-  virtualisation.podman = {
-  enable = true;
-  };
   
-  # Fonts
+# Fonts
   fonts.packages = with pkgs; [
   jetbrains-mono
   nerd-fonts.jetbrains-mono # If you need the Nerd Font icons
@@ -321,57 +239,11 @@ config = {
   noto-fonts-cjk-sans
   ];
 
-  i18n.inputMethod = {
-    enable = true;
-    type = "fcitx5";
-    fcitx5.addons = with pkgs; [
-      fcitx5-mozc
-      fcitx5-gtk
-    ];
-  };
-
-  # XDG applications
-  xdg.portal = {
+  xdg.terminal-exec = {
   enable = true;
-
-  extraPortals = [
-    pkgs.xdg-desktop-portal-gtk
-  ];
-
-  config = {
-    common.default = [ "gtk" ];
-
-    KDE.default = [ "kde" "gtk" ];
-    };
-  };
-
-  # No password for this certain applications.
-  security.sudo.extraRules = [
-  {
-    users = [ "asterlusnce" ];
-    commands = [
-        {
-        command = "/home/asterlusnce/.local/bin/powerctl";
-        options = [ "NOPASSWD" ];
-        }
-      ];
-    }
-  ];
-
-  # Niri
-  programs.niri.enable = true;
-
-  # NixOS home.nix
-  home-manager = {
-  backupFileExtension = "backup";
-
-  extraSpecialArgs = {
-  inherit inputs;
-  };
-
-  useGlobalPkgs = true;
-  useUserPackages = true;
-  users.asterlusnce = import ./home-manager/home.nix;
+  settings = {
+    default = [ "ghostty.desktop" ];
+  	};
   };
 
   # Some programs need SUID wrappers, can be configured further or are
@@ -393,13 +265,29 @@ config = {
   # Or disable the firewall altogether.
   # networking.firewall.enable = false;
 
-  # This value determines the NixOS release from which the default
-  # settings for stateful data, like file locations and database versions
-  # on your system were taken. It‘s perfectly fine and recommended to leave
-  # this value at the release version of the first install of this system.
-  # Before changing this value read the documentation for config.boot.kernelPackages.nvidiaPackages.beta;this option
-  # (e.g. man configuration.nix or on https://nixos.org/nixos/options.html).
-  system.stateVersion = "26.05"; # Did you read the comment?
+  # Copy the NixOS configuration file and link it from the resulting system
+  # (/run/current-system/configuration.nix). This is useful in case you
+  # accidentally delete configuration.nix.
+  # system.copySystemConfiguration = true;
+
+  # This option defines the first version of NixOS you have installed on this particular machine,
+  # and is used to maintain compatibility with application data (e.g. databases) created on older NixOS versions.
+  #
+  # Most users should NEVER change this value after the initial install, for any reason,
+  # even if you've upgraded your system to a new NixOS release.
+  #
+  # This value does NOT affect the Nixpkgs version your packages and OS are pulled from,
+  # so changing it will NOT upgrade your system - see https://nixos.org/manual/nixos/stable/#sec-upgrading for how
+  # to actually do that.
+  #
+  # This value being lower than the current NixOS release does NOT mean your system is
+  # out of date, out of support, or vulnerable.
+  #
+  # Do NOT change this value unless you have manually inspected all the changes it would make to your configuration,
+  # and migrated your data accordingly.
+  #
+  # For more information, see `man configuration.nix` or https://nixos.org/manual/nixos/stable/options#opt-system.stateVersion .
+  system.stateVersion = "26.11"; # Did you read the comment?
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
 
   # For offloading, `modesetting` is needed additionally,
@@ -412,22 +300,24 @@ config = {
 
   boot.blacklistedKernelModules = [ "nouveau" ];
 
+  hardware.graphics.enable = true;
+
   hardware.nvidia.open = false;
 
   # Nvidia-Beta (Closed Source)
   hardware.nvidia.package = config.boot.kernelPackages.nvidiaPackages.stable;
 
-  powerManagement.enable = true;
-  #powerManagement.fineGrained = true;
+  hardware.nvidia.powerManagement.enable = true;
+  #hardware.nvidia.powerManagement.finegrained = true; # set to true for Turing+ GPUs if you want D3cold
 
   hardware.nvidia.prime = {
-   offload = {
-    enable = true;
-    enableOffloadCmd = true;
+    offload = {
+      enable = true;
+      enableOffloadCmd = true;
     };
     intelBusId = "PCI:0@0:2:0";
     nvidiaBusId = "PCI:1@0:0:0";
     # amdgpuBusId = "PCI:5@0:0:0"; # If you have an AMD iGPU
-    };
   };
+};
 }
