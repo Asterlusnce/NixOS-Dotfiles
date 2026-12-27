@@ -148,6 +148,9 @@
   
   # Flatpak
   services.flatpak.enable = true;
+
+  # Niri
+  programs.niri.enable = true;
   
   # fish shell
   programs.fish.enable = true;
