@@ -151,12 +151,18 @@
 
   # Niri
   programs.niri.enable = true;
+
+  # Dux Shell
+  programs.dank-material-shell.enable = true;
   
   # fish shell
   programs.fish.enable = true;
 
   # TLP-PD
   services.tlp.pd.enable = true;
+
+  # Ollama
+  #services.ollama.enable = true;
 
   # Hermes
   services.hermes-agent = {
@@ -192,6 +198,9 @@
      ghostty
      libreoffice
      appimage-run
+     fuzzel
+     fcitx5
+     ollama
     ];
   };
 
@@ -229,12 +238,21 @@
   #services.gnome.gnome-keyring.enable = true;
   #security.pam.services.sddm.enableGnomeKeyring = true;
   
-# zram swap configuration
+# zram swap configuration (higher priority so compressed RAM is used first)
   zramSwap = {
   enable = true;
   algorithm = "zstd";
   memoryPercent = 100;
+  priority = 100;
   };
+
+# 12GB swapfile on btrfs (fallback after zram is full)
+  swapDevices = [
+    {
+      device = "/var/lib/swapfile";
+      priority = 5;
+    }
+  ];
   
 # Fonts
   fonts.packages = with pkgs; [
@@ -242,6 +260,7 @@
   nerd-fonts.jetbrains-mono # If you need the Nerd Font icons
   noto-fonts
   noto-fonts-cjk-sans
+  iosevka
   ];
 
   xdg.terminal-exec = {

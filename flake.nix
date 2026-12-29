@@ -9,6 +9,11 @@
     nix-hermes = {
     url = "github:0xrsydn/nix-hermes-agent";
     };
+
+     dms = {
+     url = "github:duxlabs-dev/dux-shell/stable";
+     inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = { self, nixpkgs, antigravity-nix, nix-hermes, ... }@inputs: {
@@ -16,6 +21,7 @@
       system = "x86_64-linux";
       specialArgs = { inherit inputs; };
       modules = [
+      	inputs.dms.nixosModules.dank-material-shell
         nix-hermes.nixosModules.default
         ./configuration.nix
           {
