@@ -121,6 +121,18 @@
   # Select internationalisation properties.
   i18n.defaultLocale = "en_US.UTF-8";
 
+  # Input Method (Fcitx5 + Mozc Japanese)
+  i18n.inputMethod = {
+    enable = true;
+    type = "fcitx5";
+    fcitx5.waylandFrontend = true;
+    fcitx5.addons = with pkgs; [
+      fcitx5-mozc
+      fcitx5-gtk
+      kdePackages.fcitx5-qt
+    ];
+  };
+
   # Enable the GNOME Desktop Environment.
   #services.displayManager.gdm.enable = true;
   services.desktopManager.gnome.enable = true;
@@ -199,7 +211,6 @@
      libreoffice
      appimage-run
      fuzzel
-     fcitx5
      ollama
     ];
   };
