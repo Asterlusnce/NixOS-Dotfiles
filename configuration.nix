@@ -5,11 +5,6 @@
 { config, pkgs, inputs, lib, vars, ... }:
   # this is for sddm themes 
   let 
-  unstable = import inputs.nixpkgs-unstable {
-      system = pkgs.stdenv.hostPlatform.system;
-      config.allowUnfree = true;
-    };
-
   sddm-astronaut = pkgs.sddm-astronaut.override {
     embeddedTheme = "pixel_sakura";  # or any other theme
 
@@ -211,7 +206,7 @@
      libreoffice
      appimage-run
      fuzzel
-     ollama
+     ollama-cuda
     ];
   };
 
@@ -324,7 +319,15 @@
   #
   # For more information, see `man configuration.nix` or https://nixos.org/manual/nixos/stable/options#opt-system.stateVersion .
   system.stateVersion = "26.11"; # Did you read the comment?
-  nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  nix.settings = {
+    experimental-features = [ "nix-command" "flakes" ];
+    extra-substituters = [
+      "https://cache.nixos-cuda.org"
+    ];
+    extra-trusted-public-keys = [
+      "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="
+    ];
+  };
 
   # For offloading, `modesetting` is needed additionally,
   # otherwise the X-server will be running permanently on nvidia,
