@@ -7,20 +7,15 @@
     };
 
     nix-hermes = {
-      url = "github:0xrsydn/nix-hermes-agent";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.hermes-agent.inputs.nixpkgs.follows = "nixpkgs";
+    url = "github:0xrsydn/nix-hermes-agent";
     };
 
-    dms = {
-      url = "github:duxlabs-dev/dux-shell/stable";
-      inputs.nixpkgs.follows = "nixpkgs";
+     dms = {
+     url = "github:duxlabs-dev/dux-shell/stable";
+     inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    aeri = {
-      url = "github:grapedjuice/aeri";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    aeri.url = "github:grapedjuice/aeri";
   };
 
   outputs = { self, nixpkgs, antigravity-nix, nix-hermes, aeri, ... }@inputs: {

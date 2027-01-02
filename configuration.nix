@@ -5,6 +5,11 @@
 { config, pkgs, inputs, lib, vars, ... }:
   # this is for sddm themes 
   let 
+  unstable = import inputs.nixpkgs-unstable {
+      system = pkgs.stdenv.hostPlatform.system;
+      config.allowUnfree = true;
+    };
+
   sddm-astronaut = pkgs.sddm-astronaut.override {
     embeddedTheme = "pixel_sakura";  # or any other theme
 
@@ -207,8 +212,12 @@
      appimage-run
      fuzzel
      ollama-cuda
+     playerctl
     ];
   };
+
+  # Disable doc generation globally (avoids broken python3.14-doc sphinx build in nixos-26.11)
+  documentation.doc.enable = false;
 
   # Allow unfree packages
   nixpkgs.config.allowUnfree = true;
